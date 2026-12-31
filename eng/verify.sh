@@ -21,7 +21,8 @@ merge_coverage() (
 
 case "${1:-}" in
   restore)
-    dotnet restore "$solution" -p:NuGetAudit=true -p:NuGetAuditMode=all "${version_args[@]}"
+    dotnet restore "$solution" -p:NuGetAudit=true -p:NuGetAuditMode=all \
+      -warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905 "${version_args[@]}"
     ;;
   build)
     dotnet build "$solution" --no-restore --configuration "$config" "${version_args[@]}"
@@ -31,8 +32,8 @@ case "${1:-}" in
       -p:RunAnalyzers=true -p:RunAnalyzersDuringBuild=true "${version_args[@]}"
     ;;
   test)
-    dotnet test "$solution" --no-build --configuration "$config" --verbosity normal \
-      --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/raw "${version_args[@]}"
+    dotnet test "$solution" --no-build --no-restore --configuration "$config" --verbosity normal \
+      --collect:"XPlat Code Coverage" --logger trx --results-directory artifacts/coverage/raw "${version_args[@]}"
     merge_coverage \
       "-reports:artifacts/coverage/raw/**/coverage.cobertura.xml" \
       "-targetdir:artifacts/coverage" "-reporttypes:Cobertura" "-verbosity:Warning"
