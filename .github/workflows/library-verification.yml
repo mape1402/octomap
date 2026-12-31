@@ -23,6 +23,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check complete dependency audit scope
+        run: python3 -B -m unittest discover -s eng/tests -v
       - name: Verify release branch and source
         if: inputs.verify-release
         run: |
@@ -40,10 +45,8 @@ jobs:
         run: bash eng/verify.sh build
       - name: Run analyzers
         run: bash eng/verify.sh analyzers
-      - name: Report vulnerable dependencies
-        run: |
-          mkdir -p artifacts/security
-          dotnet list OctoMap.sln package --vulnerable --include-transitive --format json --no-restore > artifacts/security/audit.json
+      - name: Audit every restored project and framework
+        run: python3 eng/audit.py
       - name: Run solution tests and collect coverage
         run: bash eng/verify.sh test
       - name: Retain verification reports
